@@ -57,6 +57,12 @@ export const formatInHonorOf = (inHonorOf) => {
     : inHonorOf.name;
 };
 
+// Report dates from the admin UI are calendar days in Indian time (IST,
+// UTC+05:30). The server runs in UTC, so build the day boundaries explicitly —
+// otherwise "from 5 Oct" misses everything donated in the first 5½ hours.
+export const istDayStart = (d) => new Date(`${d}T00:00:00.000+05:30`);
+export const istDayEnd = (d) => new Date(`${d}T23:59:59.999+05:30`);
+
 export const normalizePhoneNumber = (phoneNumber) => {
   const digits = phoneNumber?.replace(/\D/g, "");
 

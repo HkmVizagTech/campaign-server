@@ -1,3 +1,4 @@
+import { istDayStart, istDayEnd } from "../utils/utils.js";
 import ExcelJS from "exceljs";
 import Campaign from "../models/campaign.model.js";
 import Campaigner from "../models/campaigner.model.js";
@@ -308,14 +309,13 @@ export const devoteeReportService = async (req) => {
   // Build donation date filter
   const donationDateFilter = {};
   if (fromDate) {
-    const from = new Date(fromDate);
+    const from = istDayStart(fromDate);
     if (isNaN(from)) throw new AppError("Invalid fromDate", 400);
     donationDateFilter.$gte = from;
   }
   if (toDate) {
-    const to = new Date(toDate);
+    const to = istDayEnd(toDate);
     if (isNaN(to)) throw new AppError("Invalid toDate", 400);
-    to.setHours(23, 59, 59, 999);
     donationDateFilter.$lte = to;
   }
 
@@ -474,15 +474,14 @@ export const prasadamReportService = async (req) => {
   if (fromDate || toDate) {
     filter.createdAt = {};
     if (fromDate) {
-      const from = new Date(fromDate);
+      const from = istDayStart(fromDate);
       if (isNaN(from)) throw new AppError("Invalid fromDate", 400);
       filter.createdAt.$gte = from;
     }
     if (toDate) {
-      const to = new Date(toDate);
+      const to = istDayEnd(toDate);
       if (isNaN(to)) throw new AppError("Invalid toDate", 400);
-      to.setHours(23, 59, 59, 999);
-      filter.createdAt.$lte = to;
+        filter.createdAt.$lte = to;
     }
   }
 

@@ -18,6 +18,7 @@ import Campaigner from "../models/campaigner.model.js";
 import mongoose from "mongoose";
 
 import razorpay from "../config/razorpay.js";
+import { istDayStart, istDayEnd } from "../utils/utils.js";
 import { reconcilePendingDonations } from "../services/reconcile.service.js";
 import WebhookLog from "../models/webhookLog.model.js";
 
@@ -39,10 +40,9 @@ dashboardRouter.get(
     const filter = { status: "success" };
     if (fromDate || toDate) {
       filter.createdAt = {};
-      if (fromDate) filter.createdAt.$gte = new Date(fromDate);
+      if (fromDate) filter.createdAt.$gte = istDayStart(fromDate);
       if (toDate) {
-        const to = new Date(toDate);
-        to.setHours(23, 59, 59, 999);
+        const to = istDayEnd(toDate);
         filter.createdAt.$lte = to;
       }
     }
@@ -100,10 +100,9 @@ dashboardRouter.get(
     }
     if (fromDate || toDate) {
       donationFilter.createdAt = {};
-      if (fromDate) donationFilter.createdAt.$gte = new Date(fromDate);
+      if (fromDate) donationFilter.createdAt.$gte = istDayStart(fromDate);
       if (toDate) {
-        const to = new Date(toDate);
-        to.setHours(23, 59, 59, 999);
+        const to = istDayEnd(toDate);
         donationFilter.createdAt.$lte = to;
       }
     }
@@ -150,7 +149,31 @@ dashboardRouter.get(
       };
     });
 
+    // Totals for the selected date range, per status, independent of the
+    // status filter and of pagination — "how much was raised, and from how
+    // many donations" for the whole range, not just this page.
+    const dateOnly = donationFilter.createdAt
+      ? { createdAt: donationFilter.createdAt }
+      : {};
+    const statusTotals = await Donation.aggregate([
+      { $match: dateOnly },
+      {
+        $group: {
+          _id: "$status",
+          count: { $sum: 1 },
+          amount: { $sum: "$amount" },
+        },
+      },
+    ]);
+    const totalsByStatus = { success: { count: 0, amount: 0 }, pending: { count: 0, amount: 0 }, failed: { count: 0, amount: 0 } };
+    statusTotals.forEach((t) => {
+      if (totalsByStatus[t._id]) {
+        totalsByStatus[t._id] = { count: t.count, amount: t.amount };
+      }
+    });
+
     response(res, 200, "Funders with order ID fetched", {
+      totalsByStatus,
       funders,
       pagination: {
         total,
@@ -333,10 +356,9 @@ dashboardRouter.get(
     const filter = { status: "success", gatewayPaymentId: { $exists: true, $ne: null } };
     if (fromDate || toDate) {
       filter.createdAt = {};
-      if (fromDate) filter.createdAt.$gte = new Date(fromDate);
+      if (fromDate) filter.createdAt.$gte = istDayStart(fromDate);
       if (toDate) {
-        const to = new Date(toDate);
-        to.setHours(23, 59, 59, 999);
+        const to = istDayEnd(toDate);
         filter.createdAt.$lte = to;
       }
     }
