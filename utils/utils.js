@@ -99,10 +99,10 @@ export const dccApiService = async (
     amount: String(donation?.amount || 0),
     accountType: 4,
     // Default seva mapping for campaigner donations (no seva explicitly selected):
-    // Category "Online Donation" (24) -> Mandir Nirman Seva OL (119), per DCC mapping table.
+    // Category "Online Donations" (24) -> Mandir Nirman Seva OL (119, code MNOL).
     sevaCategory: donation?.seva?.sevaCategoryId || 24,
     sevaSubCategory: donation?.seva?.sevaSubCategoryId || 119,
-    sevaSubCategoryCode: donation?.seva?.sevaSubCode || null,
+    sevaSubCategoryCode: donation?.seva ? donation.seva.sevaSubCode || null : "MNOL",
     modeOfPayment,
     // Online: Razorpay payment id. Manually recorded UPI donations: the UPI
     // transaction reference (UTR) entered by the admin/devotee.
