@@ -51,6 +51,7 @@ import paymentRouter from "./routes/payment.route.js";
 import sevaRouter from "./routes/seva.route.js";
 import dashboardRouter from "./routes/dashboard.route.js";
 import recieptRouter from "./routes/receipt.route.js";
+import brickSyncRouter from "./routes/brickSync.route.js";
 
 app.use("/api", registerRouter);
 app.use("/api/campaign", campaignRouter);
@@ -62,6 +63,7 @@ app.use("/api/payment", paymentRouter);
 app.use("/api/seva", sevaRouter);
 app.use("/api/dashboard", dashboardRouter);
 app.use("/api/receipt", recieptRouter);
+app.use("/api/brick-sync", brickSyncRouter);
 
 import { errorHandler } from "./utils/handlers.js";
 import { multerErrorHandler } from "./middlewares/multer.middleware.js";

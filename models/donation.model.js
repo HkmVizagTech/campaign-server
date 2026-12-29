@@ -95,6 +95,8 @@ const donationSchema = new mongoose.Schema(
     dccDataSentAt: Date,
     dccApiResponse: Object,
     dccRequestPayload: Object,
+    // Set once the donation is in DRM's brick printing list (or why not).
+    brickSync: { sentAt: Date, ref: String, error: String },
   },
   {
     timestamps: true,
